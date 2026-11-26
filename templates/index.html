@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyBuddy | AI & NLP Chatbot (Task 6)</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="top-bar">
+        <div class="brand">
+            <h1>StudyBuddy AI Chatbot</h1>
+            <span class="badge">Task 6 (Advanced) - NLP &amp; OOP Implementation</span>
+        </div>
+        <div class="actions">
+            <button id="resetBtn" class="btn-secondary" title="Clear session memory">Reset Conversation</button>
+        </div>
+    </header>
+
+    <main class="workspace">
+        <!-- Left Panel: Interactive Chat Interface -->
+        <section class="chat-panel">
+            <div id="chatBox" class="chat-messages">
+                <div class="message bot-message">
+                    <div class="msg-sender">StudyBuddy</div>
+                    <div class="msg-bubble">
+                        Hello! I'm <strong>StudyBuddy</strong>, an intelligent chatbot built with Python OOP and classical NLP techniques.
+                        Ask me about <em>NLP fundamentals, TF-IDF, Object-Oriented Programming, Machine Learning</em>, or introduce yourself!
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-prompts">
+                <span class="prompt-label">Try asking:</span>
+                <button class="chip" onclick="sendQuickPrompt('What is Object Oriented Programming?')">Explain OOP</button>
+                <button class="chip" onclick="sendQuickPrompt('Give an example')">Follow-up Example</button>
+                <button class="chip" onclick="sendQuickPrompt('How does TF-IDF and cosine similarity work?')">How TF-IDF Works</button>
+                <button class="chip" onclick="sendQuickPrompt('What is machne lerning?')">Typo Test ("machne lerning")</button>
+                <button class="chip" onclick="sendQuickPrompt('How to prepare for an AI internship?')">Internship Tips</button>
+            </div>
+
+            <form id="chatForm" class="chat-input-bar">
+                <input
+                    type="text"
+                    id="userInput"
+                    placeholder="Type a question here (e.g., 'My name is Kasun' or 'Explain tokenization')..."
+                    autocomplete="off"
+                    required
+                />
+                <button type="submit" class="btn-primary">Send</button>
+            </form>
+        </section>
+
+        <!-- Right Panel: Live NLP Pipeline Inspector (Steps 1 to 5) -->
+        <aside class="inspector-panel">
+            <h2>Live NLP Pipeline Inspector</h2>
+            <p class="inspector-subtitle">Real-time view of how each query is processed across Steps 1–5.</p>
+
+            <div class="card">
+                <h3>Step 1: Conversation State &amp; Memory</h3>
+                <div class="kv-row">
+                    <span>Active Topic Context:</span>
+                    <strong id="ctxValue" class="tag-pill">general</strong>
+                </div>
+                <div class="kv-row">
+                    <span>Remembered User Name:</span>
+                    <strong id="userNameValue">Not set</strong>
+                </div>
+                <div class="kv-row">
+                    <span>Dialogue Turn Count:</span>
+                    <strong id="turnValue">0</strong>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Step 2 &amp; 4: Input Preprocessing &amp; Stemming</h3>
+                <div class="pipeline-step">
+                    <label>Cleaned Text:</label>
+                    <code id="cleanedText">-</code>
+                </div>
+                <div class="pipeline-step">
+                    <label>Spell-Checked Tokens:</label>
+                    <code id="correctedTokens">-</code>
+                </div>
+                <div class="pipeline-step">
+                    <label>Filtered &amp; Stemmed Roots:</label>
+                    <code id="stemmedTokens">-</code>
+                </div>
+                <div class="pipeline-step">
+                    <label>Extracted N-Grams (Bigrams):</label>
+                    <code id="bigramTokens">-</code>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Step 3 &amp; 5: Intent Classification (TF-IDF + Cosine)</h3>
+                <div class="kv-row">
+                    <span>Predicted Intent:</span>
+                    <strong id="predIntent" class="tag-pill highlight">-</strong>
+                </div>
+                <div class="kv-row">
+                    <span>Confidence Score:</span>
+                    <strong id="predConf">0.00</strong>
+                </div>
+                <div class="kv-row">
+                    <span>Closest Training Pattern:</span>
+                    <em id="matchedPattern">-</em>
+                </div>
+                <div class="kv-row">
+                    <span>Inference Latency:</span>
+                    <strong id="latencyValue">0.00 ms</strong>
+                </div>
+
+                <div class="top-ranks">
+                    <label>Top Candidate Intents:</label>
+                    <ul id="candidateList" class="candidate-list">
+                        <li class="muted">Send a message to view similarity rankings.</li>
+                    </ul>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        const chatForm = document.getElementById("chatForm");
+        const userInput = document.getElementById("userInput");
+        const chatBox = document.getElementById("chatBox");
+        const resetBtn = document.getElementById("resetBtn");
+
+        function appendMessage(sender, text, isUser) {
+            const wrapper = document.createElement("div");
+            wrapper.className = `message ${isUser ? "user-message" : "bot-message"}`;
+
+            const senderDiv = document.createElement("div");
+            senderDiv.className = "msg-sender";
+            senderDiv.textContent = sender;
+
+            const bubbleDiv = document.createElement("div");
+            bubbleDiv.className = "msg-bubble";
+            bubbleDiv.innerText = text;
+
+            wrapper.appendChild(senderDiv);
+            wrapper.appendChild(bubbleDiv);
+            chatBox.appendChild(wrapper);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function updateInspector(data) {
+            document.getElementById("ctxValue").textContent = data.active_context || "general";
+            document.getElementById("userNameValue").textContent = data.user_name || "Not set";
+            document.getElementById("turnValue").textContent = data.turn_count || 0;
+
+            const prep = data.preprocessing || {};
+            document.getElementById("cleanedText").textContent = prep.cleaned_text || "-";
+            document.getElementById("correctedTokens").textContent = JSON.stringify(prep.corrected_tokens || []);
+            document.getElementById("stemmedTokens").textContent = JSON.stringify(prep.stemmed_tokens || []);
+            document.getElementById("bigramTokens").textContent = JSON.stringify(prep.bigrams || []);
+
+            document.getElementById("predIntent").textContent = data.intent || "-";
+            document.getElementById("predConf").textContent = (data.confidence !== undefined)
+                ? `${(data.confidence * 100).toFixed(1)}% (${data.confidence.toFixed(3)})`
+                : "0.00";
+            document.getElementById("matchedPattern").textContent = data.matched_pattern
+                ? `"${data.matched_pattern}"`
+                : "None (Fallback triggered)";
+            document.getElementById("latencyValue").textContent = `${data.latency_ms || 0} ms`;
+
+            const candidateList = document.getElementById("candidateList");
+            candidateList.innerHTML = "";
+            const preds = data.top_predictions || [];
+            if (preds.length === 0) {
+                candidateList.innerHTML = '<li class="muted">No matching vocabulary found.</li>';
+            } else {
+                preds.forEach(item => {
+                    const pct = Math.min(100, Math.round(item.confidence * 100));
+                    const li = document.createElement("li");
+                    li.innerHTML = `
+                        <div class="cand-row">
+                            <span>${item.tag}</span>
+                            <span>${pct}%</span>
+                        </div>
+                        <div class="progress-bg">
+                            <div class="progress-fill" style="width: ${pct}%"></div>
+                        </div>
+                    `;
+                    candidateList.appendChild(li);
+                });
+            }
+        }
+
+        async function sendMessage(text) {
+            if (!text.trim()) return;
+            appendMessage("You", text, true);
+            userInput.value = "";
+
+            try {
+                const res = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: text })
+                });
+                const data = await res.json();
+                appendMessage("StudyBuddy", data.reply, false);
+                updateInspector(data);
+            } catch (err) {
+                appendMessage("System", "Error connecting to server.", false);
+            }
+        }
+
+        function sendQuickPrompt(text) {
+            sendMessage(text);
+        }
+
+        chatForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            sendMessage(userInput.value);
+        });
+
+        resetBtn.addEventListener("click", async () => {
+            await fetch("/api/reset", { method: "POST" });
+            chatBox.innerHTML = "";
+            appendMessage(
+                "StudyBuddy",
+                "Conversation state and memory have been reset. How can I help you?",
+                false
+            );
+            document.getElementById("ctxValue").textContent = "general";
+            document.getElementById("userNameValue").textContent = "Not set";
+            document.getElementById("turnValue").textContent = "0";
+        });
+    </script>
+</body>
+</html>

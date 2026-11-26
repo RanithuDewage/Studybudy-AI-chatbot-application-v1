@@ -1,0 +1,235 @@
+{
+  "intents": [
+    {
+      "tag": "greeting",
+      "patterns": [
+        "hi",
+        "hello",
+        "hey there",
+        "good morning",
+        "good evening",
+        "hi how are you",
+        "hey bot",
+        "greetings",
+        "hello anyone there",
+        "whats up"
+      ],
+      "responses": [
+        "Hello! I'm StudyBuddy, an NLP-powered assistant for AI & Python topics. How can I help you today?",
+        "Hi there! Ask me anything about Python, Machine Learning, NLP, or software engineering internships.",
+        "Hey! Good to see you. What topic are we exploring today?"
+      ],
+      "context_set": "general"
+    },
+    {
+      "tag": "introduce_name",
+      "patterns": [
+        "my name is",
+        "i am called",
+        "you can call me",
+        "im",
+        "this is"
+      ],
+      "responses": [
+        "Nice to meet you, {user_name}! How can I help you with your AI or programming questions today?",
+        "Great to connect with you, {user_name}! Feel free to ask about NLP, Python, OOP, or machine learning."
+      ],
+      "context_set": "general"
+    },
+    {
+      "tag": "bot_identity",
+      "patterns": [
+        "who are you",
+        "what are you",
+        "tell me about yourself",
+        "what is your name",
+        "how do you work",
+        "how were you built",
+        "what architecture do you use"
+      ],
+      "responses": [
+        "I'm StudyBuddy, an intelligent chatbot built using Object-Oriented Python and classical NLP techniques (tokenization, stemming, TF-IDF vectorization, and cosine similarity).",
+        "I am an NLP-based conversational agent designed for Auspify Task 6. I process queries through a custom text preprocessing pipeline and match intents using TF-IDF cosine similarity."
+      ],
+      "context_set": "bot_architecture"
+    },
+    {
+      "tag": "bot_architecture_followup",
+      "patterns": [
+        "how does that work",
+        "explain more",
+        "give me more details",
+        "what nlp techniques",
+        "why tfidf"
+      ],
+      "responses": [
+        "When you send a message, I first normalize the text, remove stopwords, and reduce words to their root stems. Then I convert your query into a TF-IDF vector (including unigrams and bigrams) and compute the cosine similarity against my intent database to pick the best response."
+      ],
+      "context_filter": "bot_architecture",
+      "context_set": "bot_architecture"
+    },
+    {
+      "tag": "oop_concepts",
+      "patterns": [
+        "what is object oriented programming",
+        "explain oop",
+        "four pillars of oop",
+        "classes and objects in python",
+        "encapsulation inheritance polymorphism abstraction",
+        "why use oop in python",
+        "tell me about oop"
+      ],
+      "responses": [
+        "Object-Oriented Programming (OOP) organizes software around objects rather than just functions. Its four main pillars are Encapsulation, Inheritance, Polymorphism, and Abstraction. Would you like an example of how OOP is used in this chatbot?",
+        "OOP in Python lets us bundle data (attributes) and behavior (methods) inside classes. For example, in this project, preprocessing, intent classification, and conversation state are separated into modular classes."
+      ],
+      "context_set": "oop_topic"
+    },
+    {
+      "tag": "oop_followup",
+      "patterns": [
+        "yes show me an example",
+        "give an example",
+        "how is it used here",
+        "explain more",
+        "tell me more"
+      ],
+      "responses": [
+        "In this project, `NLPPreprocessor` handles tokenization and stemming, `TFIDFClassifier` encapsulates the vector math, and `ConversationManager` tracks dialogue state. Separating them makes the code reusable and easy to unit test."
+      ],
+      "context_filter": "oop_topic",
+      "context_set": "oop_topic"
+    },
+    {
+      "tag": "nlp_fundamentals",
+      "patterns": [
+        "what is nlp",
+        "natural language processing basics",
+        "explain tokenization and stemming",
+        "how does text preprocessing work",
+        "what are stopwords",
+        "nlp fundamentals",
+        "teach me nlp"
+      ],
+      "responses": [
+        "Natural Language Processing (NLP) enables computers to understand human language. Key steps include Tokenization (splitting text into words), Stopword Removal (filtering common words like 'the', 'is'), Stemming (reducing words to root forms), and Vectorization (converting words to numbers like TF-IDF).",
+        "In NLP fundamentals, raw text is noisy. We clean it through lowercasing, punctuation removal, tokenization, and stemming before passing it to a numerical model like Bag-of-Words or TF-IDF."
+      ],
+      "context_set": "nlp_topic"
+    },
+    {
+      "tag": "tfidf_explanation",
+      "patterns": [
+        "what is tfidf",
+        "explain tf idf",
+        "how does cosine similarity work",
+        "term frequency inverse document frequency",
+        "how do you measure text similarity",
+        "vectorization in nlp"
+      ],
+      "responses": [
+        "TF-IDF stands for Term Frequency-Inverse Document Frequency. It gives higher weight to words that appear frequently in a specific intent pattern (TF) but rarely across all other intents (IDF). We then use Cosine Similarity to measure the angle between the query vector and pattern vectors.",
+        "Cosine similarity measures the cosine of the angle between two TF-IDF vectors. A score close to 1.0 means high semantic overlap, while 0.0 means no shared terms."
+      ],
+      "context_set": "nlp_topic"
+    },
+    {
+      "tag": "machine_learning",
+      "patterns": [
+        "what is machine learning",
+        "supervised vs unsupervised learning",
+        "explain ml",
+        "how do machine learning models learn",
+        "types of machine learning",
+        "overfitting and underfitting"
+      ],
+      "responses": [
+        "Machine Learning is a subset of AI where algorithms learn patterns from data instead of hard-coded rules. The three main types are Supervised Learning (labeled data), Unsupervised Learning (finding hidden structure), and Reinforcement Learning (learning via rewards).",
+        "In Supervised Learning, we train models using input features (X) and target labels (y). Common algorithms include Linear Regression, Decision Trees, Support Vector Machines, and Neural Networks."
+      ],
+      "context_set": "ml_topic"
+    },
+    {
+      "tag": "python_libraries",
+      "patterns": [
+        "best python libraries for ai",
+        "what python libraries should i learn",
+        "numpy pandas scikit learn",
+        "libraries used in data science",
+        "which libraries are used in this project",
+        "python packages for machine learning"
+      ],
+      "responses": [
+        "Key Python libraries for AI & Data Science include NumPy (numerical arrays and linear algebra), Pandas (data manipulation), Matplotlib (visualization), Scikit-learn (classical ML), and PyTorch/TensorFlow (deep learning).",
+        "In this chatbot project, we use NumPy for fast vectorized TF-IDF and cosine similarity calculations, Flask for the interactive web interface, and Matplotlib for performance evaluation plots."
+      ],
+      "context_set": "python_topic"
+    },
+    {
+      "tag": "internship_advice",
+      "patterns": [
+        "how to prepare for ai internship",
+        "tips for software engineering internship",
+        "what do interviewers look for",
+        "portfolio projects for ai student",
+        "how to pass technical interview",
+        "internship tips"
+      ],
+      "responses": [
+        "For an AI Engineering internship, focus on three things: strong Python & OOP fundamentals, understanding how algorithms work under the hood (not just calling APIs), and clean documentation with measurable evaluation metrics.",
+        "Reviewers look for readable modular code, clear problem analysis, edge-case handling, and practical testing. Building end-to-end apps with a clean UI and performance benchmarks really helps you stand out!"
+      ],
+      "context_set": "internship_topic"
+    },
+    {
+      "tag": "capabilities_help",
+      "patterns": [
+        "help",
+        "what can you do",
+        "what questions can i ask",
+        "show me topics",
+        "features",
+        "commands"
+      ],
+      "responses": [
+        "You can ask me about:\n1. NLP Fundamentals (Tokenization, Stemming, TF-IDF, Cosine Similarity)\n2. Object-Oriented Programming (Classes, Pillars of OOP)\n3. Machine Learning Concepts (Supervised vs Unsupervised)\n4. Essential Python Libraries for AI\n5. AI Internship Preparation Tips\nOr tell me your name (e.g., 'My name is Kasun')!"
+      ],
+      "context_set": "general"
+    },
+    {
+      "tag": "gratitude",
+      "patterns": [
+        "thank you",
+        "thanks",
+        "thanks a lot",
+        "that was helpful",
+        "awesome thanks",
+        "appreciate it"
+      ],
+      "responses": [
+        "You're welcome! Let me know if you want to explore any other topic.",
+        "Happy to help! Feel free to ask another question anytime.",
+        "Glad that was useful! What else would you like to know?"
+      ],
+      "context_set": "general"
+    },
+    {
+      "tag": "goodbye",
+      "patterns": [
+        "bye",
+        "goodbye",
+        "see you later",
+        "exit",
+        "quit",
+        "have a nice day",
+        "im leaving"
+      ],
+      "responses": [
+        "Goodbye! Best of luck with your AI studies and projects!",
+        "See you later! Keep coding and experimenting.",
+        "Take care! Feel free to come back whenever you have more questions."
+      ],
+      "context_set": "general"
+    }
+  ]
+}
